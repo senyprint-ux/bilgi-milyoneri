@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Konu konu eğitim bilgi yarışması, haftalık puan tablosu.">
+<title>Bilgi Milyoneri – Konu Konu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14082e;--bg2:#24104f;--ink:#f4f1ff;--mute:#b9b0dd;--line:#7fd8ff;--acc:#ff8a1f;--ok:#2fd27a;--bad:#ff4d5e;--card:rgba(255,255,255,.06)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#3a1a7a 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{flex:none}
+.logo b{font-size:clamp(20px,3vw,28px);letter-spacing:.02em;line-height:1.05}
+.logo span{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.tools{display:flex;gap:8px}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:var(--card);padding:0 12px;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 28px}
+.screen{display:none}.screen.on{display:block}
+.big{min-height:56px;padding:0 28px;border-radius:999px;border:0;background:linear-gradient(90deg,#ffb347,var(--acc));color:#1d0b3d;font-weight:800;font-size:18px;box-shadow:0 8px 30px rgba(255,138,31,.35)}
+.ghost{min-height:56px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 40%,#3a1a7a 0%,#14082e 70%);overflow:hidden;cursor:pointer;transition:opacity .6s ease,visibility .6s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:42%;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(127,216,255,.07) 0deg 6deg,transparent 6deg 18deg);animation:spin 18s linear infinite;mask:radial-gradient(circle,#000 0%,transparent 60%);-webkit-mask:radial-gradient(circle,#000 0%,transparent 60%)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#intro .box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:0 20px}
+#intro svg .ring{stroke-dasharray:132;stroke-dashoffset:132;animation:draw 1s .15s ease-out forwards}
+#intro svg .tri{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .7s .7s ease-out forwards}
+#intro svg .dot{transform-origin:23px 25px;transform:scale(0);animation:pop .4s 1.2s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+#intro .logo{filter:drop-shadow(0 0 24px rgba(255,170,60,.55));animation:glow 2s 1.3s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 40px rgba(127,216,255,.7))}}
+#intro h1{margin:0;font-size:clamp(34px,8vw,64px);line-height:1.05;letter-spacing:.01em}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(24px);animation:up .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+#intro .gold{background:linear-gradient(90deg,#ffd27a,#ff8a1f,#ffd27a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .5s cubic-bezier(.2,.9,.3,1.2) forwards,shine 2.4s 2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+#intro p{margin:0;color:#b9b0dd;font-size:15px;opacity:0;animation:fade .6s 1.9s forwards}
+#intro .tap{margin-top:18px;font-size:13px;color:#7fd8ff;opacity:0;animation:fade .6s 2.3s forwards,blink2 1.4s 2.9s ease-in-out infinite}
+@keyframes fade{to{opacity:1}}
+@keyframes blink2{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:18px}
+.tc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:18px;border:2px solid rgba(127,216,255,.45);background:rgba(20,8,46,.85);min-height:96px;transition:border-color .2s,transform .1s}
+.tc:hover{border-color:var(--acc)}.tc:active{transform:scale(.98)}
+.tc .e{font-size:26px}.tc b{font-size:16px;line-height:1.25}.tc small{color:var(--mute);font-size:13px}
+.tc.mix{grid-column:1/-1;border-color:var(--acc);background:linear-gradient(180deg,rgba(255,138,31,.18),rgba(20,8,46,.85))}
+.intro h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:6px 0 8px}
+.intro p{color:var(--mute);margin:0;max-width:70ch}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center;color:var(--mute);font-size:14px}
+.pn{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.pn label{font-weight:700}
+.pn input{min-height:48px;border-radius:12px;border:2px solid var(--line);background:rgba(20,8,46,.9);color:var(--ink);padding:0 14px;font:inherit;width:min(100%,280px)}
+.pn small{color:var(--mute);font-size:13px}
+.pn small.warn{color:#ffb3bb;font-weight:600}
+.lb{margin-top:22px;background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px 18px}
+.lbh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lb h2{margin:0;font-size:20px}.lb .wk{color:var(--mute);font-size:13px}
+.lbt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.lbt th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.14)}
+.lbt td{padding:8px;border-bottom:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere}
+.lbt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbt tr.me td{color:var(--acc);font-weight:700}
+#lbst{color:var(--mute);font-size:14px;margin:10px 0 0}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.ladder{display:none}}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.jk{display:flex;gap:8px}
+.joker{width:64px;height:44px;border-radius:999px;border:2px solid var(--line);background:rgba(127,216,255,.08);font-weight:800;font-size:14px}
+.joker:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+.timer{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ring{width:54px;height:54px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
+.quit{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;padding:0 16px;font-weight:600}
+.mob{display:none;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.mob{display:block}}
+.mob b{color:var(--acc)}
+.qbox{position:relative;margin:10px 0 18px;padding:26px 28px;border-radius:22px;border:2px solid var(--line);background:linear-gradient(180deg,rgba(36,16,79,.95),rgba(20,8,46,.95));box-shadow:0 0 30px rgba(127,216,255,.25)}
+.qbox .no{font-size:13px;color:var(--line);font-weight:700;letter-spacing:.06em}
+.qbox h2{font-size:clamp(19px,2.4vw,26px);line-height:1.3;margin:6px 0 0}
+.lvl{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.1);color:var(--mute)}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.ans{grid-template-columns:minmax(0,1fr)}}
+.a{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:12px 18px;border-radius:999px;border:2px solid var(--line);background:rgba(20,8,46,.9);transition:background .2s,border-color .2s,transform .1s;font-size:16px}
+.a:hover:not(:disabled){background:rgba(127,216,255,.12)}
+.a:active:not(:disabled){transform:scale(.99)}
+.a i{font-style:normal;font-weight:800;color:var(--acc);flex:none;width:26px}
+.a.sel{background:var(--acc);border-color:#ffd27a;color:#1d0b3d}.a.sel i{color:#1d0b3d}
+.a.ok{background:var(--ok);border-color:#a6ffcf;color:#062b16;animation:blink .35s 3}.a.ok i{color:#062b16}
+.a.bad{background:var(--bad);border-color:#ffb3bb;color:#fff}.a.bad i{color:#fff}
+.a.gone{visibility:hidden}
+.a:disabled{cursor:default}
+@keyframes blink{50%{filter:brightness(1.35)}}
+.help{margin-top:16px;min-height:0}
+.panel{background:var(--card);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px}
+.aud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:150px;margin-top:10px}
+.aud div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:14px}
+.aud span{display:block;width:70%;background:linear-gradient(180deg,#7fd8ff,#3b8bd6);border-radius:8px 8px 0 0;transition:height .8s}
+.ladder{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:12px;align-self:start}
+.ladder ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:3px}
+.ladder li{display:flex;justify-content:space-between;padding:5px 12px;border-radius:10px;font-size:14px;color:var(--mute)}
+.ladder li.safe{color:#fff;font-weight:700}
+.ladder li.done{color:#9fe8c2}
+.ladder li.cur{background:var(--acc);color:#1d0b3d;font-weight:800}
+.msg{margin-top:14px;font-size:15px;color:var(--mute);min-height:24px}
+.end{max-width:900px;margin:10px auto 0}
+.end .res{text-align:center;padding:26px 18px;border-radius:24px;border:2px solid var(--line);background:linear-gradient(180deg,rgba(36,16,79,.95),rgba(20,8,46,.95))}
+.end h2{font-size:clamp(28px,4vw,44px);margin:4px 0}
+.end .score{font-size:clamp(38px,7vw,64px);font-weight:800;color:var(--acc);line-height:1.05}
+.end .sub{color:var(--mute);margin:8px 0 18px}
+.review{margin-top:20px;display:grid;gap:10px}
+.rv{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+.rv .h{display:flex;gap:10px;align-items:baseline}
+.rv .h b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:rgba(255,255,255,.12)}
+.rv.okk .h b{background:var(--ok);color:#062b16}.rv.nok .h b{background:var(--bad)}
+.rv p{margin:6px 0 0 38px;font-size:15px}
+.rv .c{color:#9fe8c2}.rv .w{color:#ffb3bb}.rv .s{color:var(--mute);font-size:13px}
+.lbt td small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+#who{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(10,4,26,.82);backdrop-filter:blur(4px)}
+#who.on{display:grid}
+#who .card{width:min(100%,440px);background:linear-gradient(180deg,#2a1260,#170a36);border:2px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 0 40px rgba(127,216,255,.3)}
+#who h2{margin:0 0 6px;font-size:24px}
+#who p{margin:0 0 16px;color:var(--mute);font-size:14px}
+#who label{display:block;font-weight:700;margin:12px 0 6px}
+#who input,#who select{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:rgba(20,8,46,.95);color:var(--ink);padding:0 14px;font:inherit}
+#who .err{color:#ffb3bb;font-size:14px;min-height:22px;margin-top:10px}
+#who .big{width:100%;margin-top:8px}
+#who .big:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#load{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:rgba(10,4,26,.7)}
+#load.on{display:grid}
+#load div{display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:700}
+#load i{width:46px;height:46px;border-radius:50%;border:4px solid rgba(127,216,255,.25);border-top-color:var(--acc);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs><circle cx="23" cy="23" r="21" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M14 30 L23 12 L32 30 Z" fill="none" stroke="#7fd8ff" stroke-width="3" stroke-linejoin="round"/><circle cx="23" cy="25" r="3.5" fill="url(#lg)"/></svg>
+    <div><b>Bilgi Milyoneri</b><span>Konu Konu Eğitim Yarışması</span></div>
+  </div>
+  <div class="tools">
+    <button class="ib" id="snd" aria-pressed="true" title="Ses">🔊</button>
+    <button class="ib" id="home" title="Ana ekran">Menü</button>
+  </div>
+</header>
+<div id="intro" role="button" tabindex="0" aria-label="Başlamak için dokun">
+  <div class="rays" aria-hidden="true"></div>
+  <div class="box">
+    <svg class="logo" width="110" height="110" viewBox="0 0 46 46" aria-hidden="true"><defs><linearGradient id="ilg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs><circle class="ring" cx="23" cy="23" r="21" fill="none" stroke="url(#ilg)" stroke-width="2.6" transform="rotate(-90 23 23)"/><path class="tri" d="M14 30 L23 12 L32 30 Z" fill="none" stroke="#7fd8ff" stroke-width="2.6" stroke-linejoin="round"/><circle class="dot" cx="23" cy="25" r="3.5" fill="url(#ilg)"/></svg>
+    <h1><span style="animation-delay:1.1s">Bilgi</span> <span class="gold" style="animation-delay:1.3s">Milyoneri</span></h1>
+    <p>Konu Konu Eğitim Yarışması</p>
+    <div class="tap">Başlamak için dokun</div>
+  </div>
+</div>
+<div id="who" role="dialog" aria-modal="true" aria-labelledby="whoT">
+  <form class="card" id="whoForm" novalidate>
+    <h2 id="whoT">Yarışmaya hoş geldin</h2>
+    <p>Puanların haftalık tabloya bu bilgilerle yazılır.</p>
+    <label for="wName">Adın Soyadın</label>
+    <input id="wName" maxlength="40" autocomplete="name" placeholder="Örn. Ayşe Yılmaz">
+    <label for="wLead">Takım liderin</label>
+    <select id="wLead"><option value="">Takım liderini seç…</option></select>
+    <div class="err" id="wErr" aria-live="polite"></div>
+    <button class="big" id="wGo" type="submit" disabled>Oyuna gir</button>
+  </form>
+</div>
+<div id="load" aria-live="polite"><div><i></i><span id="loadT">Yükleniyor…</span></div></div>
+<main>
+<section class="screen on" id="s-start" aria-label="Konu seçimi">
+  <div class="intro">
+    <h1>Bir konu seç, yarışmaya başla</h1>
+    <p>Her konu kendi sorularıyla ayrı oynanır. Kaybedip tekrar başladığında o konuda daha önce görmediğin sorular gelir. %50, seyirci ve telefon jokerlerin her turda bir kez kullanılabilir; 45 saniye süren var.</p>
+  </div>
+  <div class="pn"><span>👤 <b id="whoName"></b> · Takım lideri: <b id="whoLead"></b></span><button class="ghost" id="whoEdit" style="min-height:40px;padding:0 16px">Değiştir</button></div>
+  <div class="tgrid" id="tgrid"></div>
+  <section class="lb" aria-label="Haftalık puan tablosu">
+    <div class="lbh"><h2>🏆 Haftanın puan tablosu</h2><span class="wk" id="lbwk"></span></div>
+    <table class="lbt"><thead><tr><th>#</th><th>Ad Soyad · Takım lideri</th><th class="n">Toplam puan</th><th class="n">En iyi</th><th class="n">Oyun</th></tr></thead><tbody id="lbrows"></tbody></table>
+    <p id="lbst">Puan tablosu yükleniyor…</p>
+  </section>
+  <div class="foot"><span id="tot"></span><button class="ghost" id="resetPool" style="min-height:44px">Soru geçmişini sıfırla</button></div>
+</section>
+<section class="screen" id="s-game" aria-label="Oyun">
+  <div class="game">
+    <div>
+      <div class="bar">
+        <div class="jk">
+          <button class="joker" id="j50" title="Yarı yarıya">%50</button>
+          <button class="joker" id="jaud" title="Seyirciye sor">👥</button>
+          <button class="joker" id="jtel" title="Takım liderini ara">📞</button>
+        </div>
+        <button class="quit" id="quit">Çekil</button>
+        <div class="timer"><div class="ring"><svg width="54" height="54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="5"/><circle id="arc" cx="27" cy="27" r="23" fill="none" stroke="#7fd8ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="0"/></svg><b id="tnum">45</b></div></div>
+      </div>
+      <div class="mob" id="mob"></div>
+      <div class="qbox"><div class="no" id="qno"></div><h2 id="qtext"></h2></div>
+      <div class="ans" id="ans"></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="help" id="help"></div>
+    </div>
+    <aside class="ladder" aria-label="Puan merdiveni"><ol id="ladder"></ol></aside>
+  </div>
+</section>
+<section class="screen" id="s-end" aria-label="Sonuç">
+  <div class="end">
+    <div class="res">
+      <div id="etitle" style="font-size:15px;color:var(--line);font-weight:700;letter-spacing:.06em"></div>
+      <h2 id="ehead"></h2>
+      <div class="score" id="escore"></div>
+      <div class="sub" id="esub"></div>
+      <div class="sub" id="esave" aria-live="polite" style="margin-top:-8px"></div>
+      <div class="cta" style="justify-content:center"><button class="big" id="again">Aynı konuda yeni sorular</button><button class="ghost" id="tomenu">Başka konu seç</button></div>
+    </div>
+    <h3 style="margin:26px 0 0">Bu oyundaki sorular ve doğru cevaplar</h3>
+    <div class="review" id="review"></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbyJ3wzlXnQ8tsYzOJ8zUfFv2idDRf24XkryQHBTZK2VKXjQSenfPlw-bkLeCBiNSiyx/exec';
+const TOPICS = [
+ {id:"kk", ad:"Kredi Kartları", ikon:"💳", n:26},
+ {id:"sanal", ad:"Sanal Kart", ikon:"🌐", n:9},
+ {id:"bk", ad:"Banka Kartı (Paracard)", ikon:"🏧", n:14},
+ {id:"bloke", ad:"Blokeler", ikon:"🔒", n:18},
+ {id:"form", ad:"Güvenli Operasyon Formları", ikon:"📝", n:18},
+ {id:"itiraz", ad:"Harcama İtirazı", ikon:"↩️", n:19},
+ {id:"sikisma", ad:"Para Sıkışması (HYS)", ikon:"💵", n:17},
+ {id:"ariza", ad:"ATM Arıza Kaydı (SMART)", ikon:"🛠️", n:4},
+ {id:"hat", ad:"Diğer Hatlara Aktarım", ikon:"☎️", n:22},
+ {id:"nc", ad:"NC (Müşteri Olmayan)", ikon:"👤", n:7}
+];
+const TOTAL = TOPICS.reduce((s, t) => s + t.n, 0);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function api(body) {
+  let err;
+  for (let k = 0; k < 3; k++) {
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!j.ok) { err = new Error(j.error || 'Sunucu hatası'); err.server = true; throw err; }
+      return j.data;
+    } catch (e) { err = e; if (e.server) throw e; await wait(700 * (k + 1)); }
+  }
+  throw err;
+}
+let LADDER = [], SAFE = new Set();
+const fmt = n => n.toLocaleString('tr-TR');
+const $ = id => document.getElementById(id);
+const LS = 'bilgiMilyoneriKonu.v2';
+let store = {used: [], best: {}, games: 0};
+try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && Array.isArray(s.used) && typeof s.best === 'object') store = Object.assign(store, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} };
+
+let G = null, timer = null, tLeft = 45, sound = true;
+
+let ac = null;
+function beep(seq) {
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    let t = ac.currentTime;
+    seq.forEach(([f, d, type]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.start(t); o.stop(t + d + .02); t += d * .9;
+    });
+  } catch (e) {}
+}
+const SND = { ok: [[523,.15],[659,.15],[784,.3]], bad: [[220,.25,'sawtooth'],[160,.45,'sawtooth']], sel: [[440,.12]], win: [[523,.15],[659,.15],[784,.15],[1047,.5]], tick: [[880,.05]] };
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let TOPIC = null, BUSY = false;
+function loading(on, text) { $('load').classList.toggle('on', !!on); if (text) $('loadT').textContent = text; }
+function failMenu(msg) { loading(false); BUSY = false; clearInterval(timer); show('s-start'); $('tot').textContent = '⚠️ ' + msg; }
+async function newGame(topic) {
+  if (BUSY) return; BUSY = true;
+  if (topic) TOPIC = topic;
+  loading(true, 'Sorular hazırlanıyor…');
+  try {
+    const d = await api({ act: 'start', topic: TOPIC, exclude: store.used });
+    if (d.reset) store.used = store.used.filter(i => !d.ids.includes(i));
+    store.used.push(...d.qs.map(q => q.id)); store.games++; save();
+    LADDER = d.ladder; SAFE = new Set(d.safe);
+    G = { token: d.token, qs: d.qs, idx: 0, jokers: { f: true, a: true, t: true }, done: false, opts: null };
+    loading(false); BUSY = false;
+    show('s-game'); renderLadder(); ask();
+  } catch (e) { failMenu(e.server ? e.message : 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'); }
+}
+const tName = t => t === 'mix' ? 'Karışık' : TOPICS.find(x => x.id === t).ad;
+function ask() {
+  const q = G.qs[G.idx];
+  G.opts = q.opts; G.locked = false; G.hidden = [];
+  $('qno').innerHTML = `${tName(TOPIC).toLocaleUpperCase('tr-TR')} · SORU ${G.idx + 1} / ${G.qs.length} · ${fmt(LADDER[G.idx])} PUAN <span class="lvl">${['', 'Kolay', 'Orta', 'Zor'][q.lvl]}</span>`;
+  $('qtext').textContent = q.q;
+  $('ans').innerHTML = q.opts.map((o, i) => `<button class="a" data-i="${i}" id="ans${i}"><i>${'ABCD'[i]}:</i><span></span></button>`).join('');
+  q.opts.forEach((o, i) => $('ans' + i).querySelector('span').textContent = o);
+  $('help').innerHTML = ''; $('msg').textContent = '';
+  $('j50').disabled = !G.jokers.f; $('jaud').disabled = !G.jokers.a; $('jtel').disabled = !G.jokers.t; $('quit').disabled = false;
+  $('mob').innerHTML = `Soru <b>${G.idx + 1}/${G.qs.length}</b> · Bu soru: <b>${fmt(LADDER[G.idx])}</b> · Baraj: ${fmt(safeScore(G.idx))}`;
+  renderLadder(); startTimer();
+}
+function safeScore(idx) { let s = 0; for (let i = 0; i < idx; i++) if (SAFE.has(i)) s = LADDER[i]; return s; }
+function startTimer() {
+  clearInterval(timer); tLeft = 45; drawTimer();
+  timer = setInterval(() => { tLeft--; drawTimer(); if (tLeft <= 5 && tLeft > 0) beep(SND.tick); if (tLeft <= 0) { clearInterval(timer); timeUp(); } }, 1000);
+}
+function drawTimer() {
+  $('tnum').textContent = tLeft;
+  $('arc').setAttribute('stroke-dashoffset', String(144.5 * (1 - tLeft / 45)));
+  $('arc').setAttribute('stroke', tLeft <= 10 ? '#ff4d5e' : '#7fd8ff');
+}
+function lockAll() { document.querySelectorAll('.a').forEach(b => b.disabled = true); ['j50', 'jaud', 'jtel', 'quit'].forEach(id => $(id).disabled = true); }
+async function submit(i) {
+  try { const [res] = await Promise.all([api({ act: 'answer', token: G.token, i: G.idx, choice: i }), wait(1400)]); return res; }
+  catch (e) { failMenu(e.server ? e.message : 'Bağlantı koptu; oyun kaydedilemedi. Tekrar dene.'); return null; }
+}
+async function choose(i) {
+  if (G.locked || G.hidden.includes(i)) return;
+  G.locked = true; clearInterval(timer); lockAll(); beep(SND.sel);
+  $('ans' + i).classList.add('sel'); $('msg').textContent = 'Son kararın mı? Bakalım...';
+  const res = await submit(i); if (!res) return;
+  const q = G.qs[G.idx];
+  $('ans' + i).classList.remove('sel');
+  $('ans' + res.correct).classList.add('ok');
+  if (!res.ok) $('ans' + i).classList.add('bad');
+  const last = G.idx === G.qs.length - 1;
+  if (res.ok) {
+    beep(last ? SND.win : SND.ok);
+    $('msg').textContent = last ? 'Tebrikler, zirvedesin!' : (SAFE.has(G.idx) ? `Doğru! Barajı geçtin: ${fmt(LADDER[G.idx])} puan garantide.` : 'Doğru cevap!');
+    setTimeout(() => { if (last) finish(); else { G.idx++; ask(); } }, 1900);
+  } else {
+    beep(SND.bad);
+    $('msg').textContent = `Yanlış. Doğru cevap: ${'ABCD'[res.correct]}: ${q.opts[res.correct]}`;
+    setTimeout(() => finish(), 2600);
+  }
+}
+async function timeUp() {
+  if (G.locked) return; G.locked = true; lockAll(); beep(SND.bad);
+  $('msg').textContent = 'Süre doldu!';
+  const res = await submit(-1); if (!res) return;
+  const q = G.qs[G.idx];
+  $('ans' + res.correct).classList.add('ok');
+  $('msg').textContent = `Süre doldu! Doğru cevap: ${q.opts[res.correct]}`;
+  setTimeout(() => finish(), 2600);
+}
+async function finish() {
+  clearInterval(timer); G.done = true;
+  loading(true, 'Puanın hesaplanıyor…');
+  let d;
+  try { d = await api({ act: 'finish', token: G.token, name: myName, leader: myLeader }); }
+  catch (e) { failMenu(e.server ? e.message : 'Bağlantı koptu; puan kaydedilemedi.'); return; }
+  loading(false);
+  const kind = d.kind, score = d.score;
+  if (score > (store.best[TOPIC] || 0)) store.best[TOPIC] = score; save();
+  lbApply(d.board);
+  $('esave').textContent = d.saved ? '✓ ' + fmt(score) + ' puan haftalık tabloya “' + myName + '” adıyla kaydedildi.' : 'Puan kaydedilemedi: ' + (d.saveError || 'bilinmeyen hata');
+  $('etitle').textContent = kind === 'win' ? 'BÜYÜK ÖDÜL' : kind === 'quit' ? 'ÇEKİLDİN' : 'OYUN BİTTİ';
+  $('ehead').textContent = kind === 'win' ? 'Konunun ustası sensin!' : kind === 'quit' ? 'Akıllıca bir karar' : (score ? 'Barajdan kazandın' : 'Bir dahaki sefere!');
+  $('escore').textContent = fmt(score) + ' puan';
+  $('esub').textContent = `${d.correctCount} doğru cevap · ${tName(TOPIC)} en iyi skorun: ${fmt(store.best[TOPIC] || 0)} puan · Tekrar oynadığında yeni sorular gelecek.`;
+  const rv = $('review'); rv.innerHTML = '';
+  d.review.forEach((l, n) => {
+    const el = document.createElement('div');
+    el.className = 'rv ' + (l.ok ? 'okk' : 'nok');
+    el.innerHTML = `<div class="h"><b>${n + 1}</b><strong></strong></div><p class="c"></p>${l.ok ? '' : '<p class="w"></p>'}<p class="s"></p>`;
+    el.querySelector('strong').textContent = l.q;
+    el.querySelector('.c').textContent = '✓ ' + l.correct;
+    if (!l.ok) el.querySelector('.w').textContent = '✗ Senin cevabın: ' + l.given;
+    el.querySelector('.s').textContent = 'Konu: ' + l.topic;
+    rv.appendChild(el);
+  });
+  setTimeout(() => show('s-end'), 200);
+  if (kind === 'win') beep(SND.win);
+}
+function renderLadder() {
+  $('ladder').innerHTML = LADDER.map((v, i) => `<li class="${SAFE.has(i) ? 'safe ' : ''}${G && i < G.idx ? 'done ' : ''}${G && i === G.idx ? 'cur' : ''}"><span>${i + 1}</span><span>${fmt(v)}</span></li>`).join('');
+}
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); if (id === 's-start') { stats(); lbLoad(); } }
+function stats() {
+  const card = (id, e, ad) => {
+    const n = id === 'mix' ? TOTAL : TOPICS.find(t => t.id === id).n;
+    return `<button class="tc${id === 'mix' ? ' mix' : ''}" data-t="${id}"><span class="e">${e}</span><b>${ad}</b><small>${n} soru${store.best[id] ? ' · en iyi ' + fmt(store.best[id]) : ''}</small></button>`;
+  };
+  $('tgrid').innerHTML = TOPICS.map(t => card(t.id, t.ikon, t.ad)).join('') + card('mix', '🎲', 'Karışık (tüm konular, 15 soru)');
+  $('tot').textContent = `Toplam ${TOTAL} soru · ${store.games} oyun oynandı`;
+}
+
+/* ---- oyuncu: ad soyad + takım lideri ---- */
+const LEADERS = ['Asiye Pala Özbebek','Buse Durmuş','Osman Günaslan','Osman Yazlık','Gürkan Begiş','Ferhat Turgut','Gülçin Aydın','Rukiye Sarıçiçek'];
+const NK = 'bilgiMilyoneriKisi.v1';
+let myName = '', myLeader = '';
+try { const p = JSON.parse(localStorage.getItem(NK) || 'null'); if (p && typeof p.name === 'string' && LEADERS.includes(p.leader)) { myName = p.name.slice(0, 40); myLeader = p.leader; } } catch (e) {}
+const cleanN = s => s.replace(/\s+/g, ' ').trim().slice(0, 40);
+const validName = s => { const w = cleanN(s).split(' ').filter(x => x.length >= 2); return w.length >= 2; };
+const ready = () => validName(myName) && LEADERS.includes(myLeader);
+LEADERS.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; $('wLead').appendChild(o); });
+function whoCheck() { const ok = validName($('wName').value) && LEADERS.includes($('wLead').value); $('wGo').disabled = !ok; if (ok) $('wErr').textContent = ''; return ok; }
+function openWho() { $('wName').value = myName; $('wLead').value = myLeader; whoCheck(); $('who').classList.add('on'); setTimeout(() => (myName ? $('wLead') : $('wName')).focus(), 50); }
+function whoShow() { $('whoName').textContent = myName || '—'; $('whoLead').textContent = myLeader || '—'; }
+$('wName').addEventListener('input', whoCheck);
+$('wLead').addEventListener('change', whoCheck);
+$('whoForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!validName($('wName').value)) { $('wErr').textContent = 'Adını ve soyadını birlikte yaz.'; $('wName').focus(); return; }
+  if (!LEADERS.includes($('wLead').value)) { $('wErr').textContent = 'Takım liderini seç.'; $('wLead').focus(); return; }
+  myName = cleanN($('wName').value); myLeader = $('wLead').value;
+  try { localStorage.setItem(NK, JSON.stringify({ name: myName, leader: myLeader })); } catch (e) {}
+  $('who').classList.remove('on'); whoShow(); lbRender();
+});
+$('whoEdit').onclick = openWho;
+whoShow();
+$('tgrid').onclick = e => { const b = e.target.closest('.tc'); if (!b) return; if (!ready()) { openWho(); return; } newGame(b.dataset.t); };
+/* ---- haftalık puan tablosu (Google E-Tablo) ---- */
+const ist = () => new Date(Date.now() + 3 * 3600e3);
+function weekLabel() { const d = ist(); const day = d.getUTCDay() || 7; const mon = new Date(d.getTime() - (day - 1) * 864e5), sun = new Date(mon.getTime() + 6 * 864e5); const f = x => x.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' }); return f(mon) + ' – ' + f(sun) + ' · her pazartesi 00:00’da sıfırlanır'; }
+let lbRows = [], lbLoaded = false;
+function lbRender() {
+  $('lbwk').textContent = weekLabel();
+  const m = new Map();
+  lbRows.forEach(r => { if (!r || typeof r.name !== 'string' || typeof r.score !== 'number') return; const ld = typeof r.leader === 'string' ? r.leader : ''; const k = r.name.trim().toLocaleLowerCase('tr-TR') + '|' + ld; if (!r.name.trim()) return; const e = m.get(k) || { name: r.name.trim().slice(0, 40), leader: ld, total: 0, best: 0, games: 0 }; e.total += Math.max(0, r.score); e.best = Math.max(e.best, r.score); e.games++; m.set(k, e); });
+  const rows = [...m.values()].sort((a, b) => b.total - a.total || b.best - a.best).slice(0, 50);
+  const tb = $('lbrows'); tb.textContent = '';
+  const me = myName.toLocaleLowerCase('tr-TR');
+  rows.forEach((r, i) => { const tr = document.createElement('tr'); if (me && r.name.toLocaleLowerCase('tr-TR') === me && r.leader === myLeader) tr.className = 'me'; [i < 3 ? ['🥇', '🥈', '🥉'][i] : String(i + 1), r.name, fmt(r.total), fmt(r.best), String(r.games)].forEach((v, j) => { const td = document.createElement('td'); if (j > 1) td.className = 'n'; td.textContent = v; if (j === 1 && r.leader) { const sm = document.createElement('small'); sm.textContent = r.leader; td.appendChild(sm); } tr.appendChild(td); }); tb.appendChild(tr); });
+  if (lbLoaded) $('lbst').textContent = rows.length ? '' : 'Bu hafta henüz skor yok. İlk sen ol!';
+}
+function lbApply(res) { if (res && Array.isArray(res.rows)) { lbRows = res.rows; lbLoaded = true; lbRender(); } }
+let lbBusy = false;
+async function lbLoad() {
+  if (lbBusy) return; lbBusy = true;
+  if (!lbLoaded) $('lbst').textContent = 'Puan tablosu yükleniyor…';
+  try { const r = await fetch(API + '?api=board&t=' + Date.now()); const j = await r.json(); if (j.ok) lbApply(j.data); else throw 0; }
+  catch (e) { if (!lbLoaded) $('lbst').textContent = 'Puan tablosu yüklenemedi; birazdan tekrar dene.'; }
+  lbBusy = false;
+}
+lbRender(); lbLoad();
+setInterval(() => { if ($('s-start').classList.contains('on') && !document.hidden) lbLoad(); }, 30000);
+
+/* ---- jokerler ---- */
+$('j50').onclick = async () => {
+  if (!G.jokers.f || G.locked) return; G.jokers.f = false; $('j50').disabled = true;
+  try { const d = await api({ act: 'fifty', token: G.token }); if (G.locked) return; d.hide.forEach(i => { $('ans' + i).classList.add('gone'); $('ans' + i).disabled = true; }); G.hidden = d.hide; beep(SND.sel); }
+  catch (e) { $('msg').textContent = 'Joker şu an kullanılamadı.'; }
+};
+$('jaud').onclick = async () => {
+  if (!G.jokers.a || G.locked) return; G.jokers.a = false; $('jaud').disabled = true;
+  try {
+    const d = await api({ act: 'hint', type: 'aud', token: G.token, hidden: G.hidden }); if (G.locked) return;
+    $('help').innerHTML = `<div class="panel"><b>Seyirci oyları</b><div class="aud">${d.p.map((v, i) => `<div><small>%${v}</small><span style="height:0%" data-h="${v}"></span><b>${'ABCD'[i]}</b></div>`).join('')}</div></div>`;
+    requestAnimationFrame(() => document.querySelectorAll('.aud span').forEach(s => s.style.height = (s.dataset.h * 1.1) + '%'));
+    beep(SND.sel);
+  } catch (e) { $('msg').textContent = 'Joker şu an kullanılamadı.'; }
+};
+$('jtel').onclick = async () => {
+  if (!G.jokers.t || G.locked) return; G.jokers.t = false; $('jtel').disabled = true;
+  try {
+    const d = await api({ act: 'hint', type: 'tel', token: G.token, hidden: G.hidden }); if (G.locked) return;
+    const lines = d.sure ? ['Bunu eğitimde konuşmuştuk, eminim:', 'Kesin bu, Bilgi Havuzu’nda da yazıyor:'] : ['Hmm, tam emin değilim ama galiba:', 'Kafam karıştı, sanırım:'];
+    $('help').innerHTML = `<div class="panel">📞 <b>Takım Lideri:</b> “${lines[Math.floor(Math.random() * 2)]} <b>${'ABCD'[d.g]}</b>.”</div>`;
+    beep(SND.sel);
+  } catch (e) { $('msg').textContent = 'Joker şu an kullanılamadı.'; }
+};
+$('quit').onclick = () => { if (G.locked) return; G.locked = true; lockAll(); finish(); };
+$('ans').onclick = e => { const b = e.target.closest('.a'); if (b) choose(+b.dataset.i); };
+document.addEventListener('keydown', e => { if (!G || G.done || !$('s-game').classList.contains('on')) return; const k = 'abcd'.indexOf(e.key.toLowerCase()); if (k >= 0) choose(k); });
+$('again').onclick = () => newGame();
+$('tomenu').onclick = () => show('s-start');
+$('home').onclick = () => { if (G && !G.done && $('s-game').classList.contains('on') && !confirmQuit()) return; clearInterval(timer); show('s-start'); };
+function confirmQuit() { return true; }
+$('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? '🔊' : '🔇'; $('snd').setAttribute('aria-pressed', String(sound)); };
+$('resetPool').onclick = () => { store.used = []; save(); stats(); $('resetPool').textContent = 'Geçmiş sıfırlandı ✓'; };
+stats();
+{
+  const intro = document.getElementById('intro');
+  let gone = false;
+  const close = () => { if (gone) return; gone = true; intro.classList.add('out'); beep([[523,.12],[659,.12],[784,.12],[1047,.35]]); setTimeout(() => { intro.remove(); openWho(); }, 700); };
+  intro.addEventListener('click', close);
+  intro.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') close(); });
+  setTimeout(() => { if (!gone) { gone = true; intro.classList.add('out'); setTimeout(() => { intro.remove(); openWho(); }, 700); } }, 5200);
+}
+}
+</script>
+</body>
+</html>
